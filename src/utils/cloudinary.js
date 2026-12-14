@@ -3,7 +3,7 @@ import fs from 'fs'
 
 const uploadOnCloudinary = async (localFilePath) => {
     try {
-        if(!localPath) return null;
+        if(!localFilePath) return null;
 
         const uploadResponse = await cloudinary.uploader.upload(localFilePath, {
             resource_type: "auto"
@@ -11,8 +11,10 @@ const uploadOnCloudinary = async (localFilePath) => {
 
         // file has been uploaded successfully
         console.log("file uploaded successfully on cloudinary")
+        fs.unlinkSync(localFilePath)
         return uploadResponse;
     } catch(err) {
+        console.log("cloudinary error", err)
         fs.unlinkSync(localFilePath) // removed the locally saved file as the upload operation got failed
         return null;
     }
@@ -20,6 +22,8 @@ const uploadOnCloudinary = async (localFilePath) => {
 
 cloudinary.config({
     cloud_name: process.env.CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API,
+    api_key: process.env.CLOUDINARY_KEY,
     api_secret: process.env.CLOUDINARY_SECRET
 })
+
+export {uploadOnCloudinary}
